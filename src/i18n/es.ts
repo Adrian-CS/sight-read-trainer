@@ -162,7 +162,7 @@ export const es = {
   'stats.today': 'Hoy',
   'stats.week': 'Últimos 7 días',
   'stats.total': 'Total practicado',
-  'stats.sessions': '{n} sesiones en {days} días',
+  'stats.sessions': '{sessions} en {days}',
   'stats.accuracy': 'Precisión (30 días)',
   'stats.chartTitle': 'Minutos practicados por día',
   'stats.chartSubtitle': 'Últimos 28 días',

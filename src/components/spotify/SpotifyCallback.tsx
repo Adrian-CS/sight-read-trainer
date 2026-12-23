@@ -2,7 +2,12 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { completeLogin, repositoryTokenStore, takePendingLogin } from '@/core/spotify';
+import {
+  completeLogin,
+  repositoryTokenStore,
+  safeReturnPath,
+  takePendingLogin,
+} from '@/core/spotify';
 import { getRepository } from '@/core/storage/client';
 import { t } from '@/i18n';
 import { TopBar } from '../TopBar';
@@ -22,7 +27,7 @@ export function SpotifyCallback() {
       .then(async (tokens) => {
         await repositoryTokenStore(getRepository()).save(tokens);
         // Recarga completa para que el proveedor lea la sesión nueva.
-        window.location.replace(pending?.returnTo || '/biblioteca/');
+        window.location.replace(safeReturnPath(pending?.returnTo));
       })
       .catch((err) => setError(describeSpotifyError(err)));
   }, [params]);

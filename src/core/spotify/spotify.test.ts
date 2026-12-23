@@ -9,6 +9,7 @@ import {
 } from './auth';
 import { PlaybackClock, clampFragment } from './clock';
 import { SPOTIFY_CLIENT_ID } from './config';
+import { safeReturnPath } from './storage';
 import { base64Url, codeChallenge } from './pkce';
 
 const json = (body: unknown, status = 200) =>
@@ -214,5 +215,15 @@ describe('PlaybackClock', () => {
   it('corrige fragmentos fuera de rango', () => {
     expect(clampFragment(-5, 500, 100_000)).toEqual({ startMs: 0, endMs: 1000 });
     expect(clampFragment(5000, 400_000, 100_000)).toEqual({ startMs: 5000, endMs: 100_000 });
+  });
+});
+
+describe('safeReturnPath', () => {
+  it('solo acepta rutas de la propia app', () => {
+    expect(safeReturnPath('/pieza/?id=1')).toBe('/pieza/?id=1');
+    expect(safeReturnPath('//evil.example/x')).toBe('/biblioteca/');
+    expect(safeReturnPath('/\\evil.example')).toBe('/biblioteca/');
+    expect(safeReturnPath('https://evil.example')).toBe('/biblioteca/');
+    expect(safeReturnPath(undefined)).toBe('/biblioteca/');
   });
 });

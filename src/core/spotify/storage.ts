@@ -27,3 +27,13 @@ export function takePendingLogin(): PendingLogin | null {
     return null;
   }
 }
+
+/**
+ * Ruta de vuelta tras el login: solo rutas de la propia app ("/algo"), nunca "//otro.sitio"
+ * ni URLs absolutas, aunque el valor venga de nuestro propio localStorage.
+ */
+export function safeReturnPath(path: string | null | undefined, fallback = '/biblioteca/'): string {
+  if (!path || !path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\'))
+    return fallback;
+  return path;
+}

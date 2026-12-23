@@ -130,7 +130,11 @@ export function StatsView() {
         <Tile
           label={t('stats.total')}
           value={duration(tot.totalMs)}
-          sub={t('stats.sessions', { n: tot.sessions, days: tot.days })}
+          sub={t('stats.sessions', {
+            sessions:
+              tot.sessions === 1 ? t('stats.session') : t('stats.sessionsN', { n: tot.sessions }),
+            days: days(tot.days),
+          })}
         />
         {summary.accuracy !== null && (
           <Tile label={t('stats.accuracy')} value={`${Math.round(summary.accuracy * 100)} %`} />
