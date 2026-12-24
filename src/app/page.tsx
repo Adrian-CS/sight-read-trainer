@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { LanguageSelect } from '@/components/LanguageSelect';
 import { t, type MessageKey } from '@/i18n';
 import styles from './home.module.css';
 
@@ -41,6 +44,9 @@ export default function Home() {
           );
         })}
       </nav>
+      <footer className={styles.footer}>
+        <LanguageSelect className={styles.lang} />
+      </footer>
     </main>
   );
 }

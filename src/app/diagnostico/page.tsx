@@ -1,3 +1,5 @@
+'use client';
+
 import { Keyboard } from '@/components/Keyboard';
 import { MidiPanel } from '@/components/MidiPanel';
 import { NoteMonitor } from '@/components/NoteMonitor';

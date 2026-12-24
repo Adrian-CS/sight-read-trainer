@@ -1,8 +1,8 @@
 'use client';
 
-import { isBlackKey, midiToName } from '@/core/music/notes';
+import { isBlackKey } from '@/core/music/notes';
 import { heatLevel, type HeatMetric, type NoteRow } from '@/core/stats/stats';
-import { t } from '@/i18n';
+import { formatDecimal, noteName, t } from '@/i18n';
 import styles from './Stats.module.css';
 
 const STEP_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
@@ -66,7 +66,7 @@ export function StaffHeatmap({
         return (
           <g key={staff.clef}>
             <text x={8} y={staffTop(si) + 2 * GAP} dy="0.35em" className={styles.clefLabel}>
-              {staff.clef === 'treble' ? 'Sol' : 'Fa'}
+              {t(staff.clef === 'treble' ? 'stats.clefShort.treble' : 'stats.clefShort.bass')}
             </text>
             {[0, 2, 4, 6, 8].map((s) => (
               <line
@@ -93,8 +93,8 @@ export function StaffHeatmap({
                   {...hit(onSelect, row, midi, staff.clef)}
                   aria-label={
                     row
-                      ? `${midiToName(midi)}: ${Math.round(row.errorRate * 100)} %, ${(row.avgReactionMs / 1000).toFixed(1)} s`
-                      : t('stats.detailEmpty', { note: midiToName(midi) })
+                      ? `${noteName(midi)}: ${Math.round(row.errorRate * 100)} %, ${formatDecimal(row.avgReactionMs / 1000)} s`
+                      : t('stats.detailEmpty', { note: noteName(midi) })
                   }
                 >
                   <rect
@@ -126,7 +126,7 @@ export function StaffHeatmap({
                     strokeDasharray={row ? undefined : '3 2'}
                   />
                   <text x={cx} y={bottomY + 40} textAnchor="middle" className={styles.noteLabel}>
-                    {midiToName(midi)}
+                    {noteName(midi)}
                   </text>
                 </g>
               );
@@ -165,7 +165,7 @@ export function KeyboardHeatmap({
         ? 'var(--heatkey-black)'
         : 'var(--heatkey-white)';
     return (
-      <g key={midi} {...hit(onSelect, row, midi, 'both')} aria-label={midiToName(midi)}>
+      <g key={midi} {...hit(onSelect, row, midi, 'both')} aria-label={noteName(midi)}>
         <rect
           x={x + 1}
           y={0}
@@ -177,7 +177,7 @@ export function KeyboardHeatmap({
         />
         {!black && midi % 12 === 0 && (
           <text x={x + w / 2} y={h - 8} textAnchor="middle" className={styles.keyLabel}>
-            {midiToName(midi)}
+            {noteName(midi)}
           </text>
         )}
       </g>

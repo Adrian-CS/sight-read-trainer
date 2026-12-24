@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { isBlackKey, midiToName, octave, pitchClass } from './notes';
+import { isBlackKey, midiToName, octave, pitchClass, pitchName } from './notes';
 
 describe('notes', () => {
   it('nombra el Do central como Do4 / C4', () => {
     expect(midiToName(60)).toBe('Do4');
     expect(midiToName(60, 'letter')).toBe('C4');
+    expect(midiToName(66, 'kana')).toBe('ファ♯4');
+    expect(pitchName(7)).toBe('Sol');
+    expect(pitchName(-3, 'letter')).toBe('A');
   });
 
   it('calcula octava y clase de altura', () => {

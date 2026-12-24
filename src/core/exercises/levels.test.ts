@@ -87,10 +87,14 @@ describe('intervalos y acordes', () => {
 
   it('el nivel 1 de intervalos son terceras y quintas desde Do4–Sol4', () => {
     const items = intervalItems(1);
-    expect(new Set(items.map((i) => i.name))).toEqual(new Set(['3ª', '5ª']));
+    expect(new Set(items.map((i) => i.name.kind === 'interval' && i.name.size))).toEqual(
+      new Set([3, 5]),
+    );
     expect(items.find((i) => i.id === 'i28-3')?.midis).toEqual([60, 64]);
     expect(items.every((i) => i.midis[1] <= 72)).toBe(true);
-    expect(intervalItems(3).some((i) => i.name === '8ª')).toBe(true);
+    expect(intervalItems(3).some((i) => i.name.kind === 'interval' && i.name.size === 8)).toBe(
+      true,
+    );
   });
 
   it('los acordes son tríadas válidas que se acumulan por nivel', () => {
@@ -100,6 +104,13 @@ describe('intervalos y acordes', () => {
       [67, 71, 74],
     ]);
     expect(chordItems(CHORD_LEVELS.length)).toHaveLength(12);
+    // La fundamental de cada acorde, en su posición, está entre sus notas y el bajo cuadra con la inversión.
+    for (const c of chordItems(CHORD_LEVELS.length)) {
+      if (c.name.kind !== 'chord') throw new Error('se esperaba un acorde');
+      const pcs = c.midis.map((m) => m % 12);
+      expect(pcs).toContain(c.name.root);
+      expect(pcs.indexOf(c.name.root)).toBe([0, 2, 1][c.name.inversion]);
+    }
   });
 
   it('reparte sin repetir dos veces seguidas e incluye todo si cabe', () => {
@@ -123,7 +134,10 @@ describe('progreso por niveles', () => {
     const steps = buildSteps(parse(ex.xml), 'both');
     expect(steps).toHaveLength(8);
     expect(steps.every((s) => s.notes.length === 3)).toBe(true);
-    expect(ex.names?.[stepKey(steps[3].measure, steps[3].onset)]).toMatch(/mayor/);
+    expect(ex.names?.[stepKey(steps[3].measure, steps[3].onset)]).toMatchObject({
+      kind: 'chord',
+      quality: 'major',
+    });
 
     // 3 s de reacción es el límite en acordes
     expect((await completeExercise(repo, 'chords', ok(8, 3500))).unlocked).toBeNull();

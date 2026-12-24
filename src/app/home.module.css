@@ -29,3 +29,15 @@
 .disabled {
   opacity: 0.55;
 }
+
+.footer {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}

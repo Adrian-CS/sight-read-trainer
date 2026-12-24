@@ -2,12 +2,15 @@ import JSZip from 'jszip';
 
 export const SCORE_FILE_ACCEPT = '.musicxml,.xml,.mxl';
 
+/** Motivo concreto, para que la interfaz lo explique en el idioma elegido. */
+export type ScoreFileErrorCode = 'format' | 'corrupt' | 'noScore' | 'notMusicXml' | 'timewise';
+
 export class ScoreFileError extends Error {
   constructor(
     readonly reason: 'unsupported' | 'invalid',
-    message: string,
+    readonly code: ScoreFileErrorCode,
   ) {
-    super(message);
+    super(code);
   }
 }
 
@@ -33,7 +36,7 @@ async function unzipMxl(bytes: Uint8Array): Promise<string> {
   try {
     zip = await JSZip.loadAsync(bytes);
   } catch {
-    throw new ScoreFileError('invalid', 'El archivo .mxl está dañado');
+    throw new ScoreFileError('invalid', 'corrupt');
   }
   const container = zip.file('META-INF/container.xml');
   let path = container ? rootfilePath(await container.async('string')) : null;
@@ -43,22 +46,22 @@ async function unzipMxl(bytes: Uint8Array): Promise<string> {
         (name) => !name.startsWith('META-INF/') && /\.(musicxml|xml)$/i.test(name),
       ) ?? null;
   }
-  if (!path) throw new ScoreFileError('invalid', 'El .mxl no contiene ninguna partitura');
+  if (!path) throw new ScoreFileError('invalid', 'noScore');
   return decodeText(await zip.file(path)!.async('uint8array'));
 }
 
 /** Lee un .musicxml, .xml o .mxl y devuelve el MusicXML descomprimido. */
 export async function readScoreFile(name: string, data: ArrayBuffer | Uint8Array): Promise<string> {
   if (!/\.(musicxml|xml|mxl)$/i.test(name)) {
-    throw new ScoreFileError('unsupported', 'Formato no admitido');
+    throw new ScoreFileError('unsupported', 'format');
   }
   const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
   const xml = isZip(bytes) ? await unzipMxl(bytes) : decodeText(bytes);
   if (!/<score-(partwise|timewise)\b/.test(xml)) {
-    throw new ScoreFileError('invalid', 'No es una partitura MusicXML');
+    throw new ScoreFileError('invalid', 'notMusicXml');
   }
   if (/<score-timewise\b/.test(xml)) {
-    throw new ScoreFileError('unsupported', 'MusicXML "timewise" no está soportado');
+    throw new ScoreFileError('unsupported', 'timewise');
   }
   return xml;
 }

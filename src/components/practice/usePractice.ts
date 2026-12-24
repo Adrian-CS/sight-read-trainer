@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { NoteEvent } from '@/core/input';
-import { midiToName } from '@/core/music/notes';
 import {
   Metronome,
   TempoEvaluator,
@@ -20,7 +19,7 @@ import {
 import type { ScoreModel } from '@/core/score/model';
 import { getRepository } from '@/core/storage/client';
 import type { Hand } from '@/core/storage/types';
-import { t } from '@/i18n';
+import { noteName, t } from '@/i18n';
 import { useNoteEvents } from '../InputProvider';
 import type { ScoreViewHandle } from '../ScoreView';
 
@@ -61,7 +60,7 @@ const GREEN = '#1f9d55';
 const RED = '#d64545';
 const COUNT_IN_LEAD_MS = 400;
 
-const names = (step: Step | null) => step?.notes.map((n) => midiToName(n.midi)).join(' + ') ?? '';
+const names = (step: Step | null) => step?.notes.map((n) => noteName(n.midi)).join(' + ') ?? '';
 
 function formatDuration(ms: number): string {
   const s = Math.round(ms / 1000);
@@ -312,7 +311,7 @@ export function usePractice(options: PracticeOptions) {
           color(m.step, [m.note.midi], RED);
           setFeedback({
             kind: 'error',
-            text: t('practice.miss', { note: midiToName(m.note.midi) }),
+            text: t('practice.miss', { note: noteName(m.note.midi) }),
           });
         }
         if (missed.length) setCounters(t('practice.counters.tempo', evaluator.summary));
@@ -370,11 +369,11 @@ export function usePractice(options: PracticeOptions) {
         setFeedback({
           kind: 'error',
           text: reveal
-            ? t('practice.wrong', { played: midiToName(e.midi), expected: names(result.step) })
-            : t('practice.wrongTryAgain', { played: midiToName(e.midi) }),
+            ? t('practice.wrong', { played: noteName(e.midi), expected: names(result.step) })
+            : t('practice.wrongTryAgain', { played: noteName(e.midi) }),
         });
       } else if (result.type === 'partial') {
-        setFeedback({ kind: 'info', text: t('practice.partial', { note: midiToName(e.midi) }) });
+        setFeedback({ kind: 'info', text: t('practice.partial', { note: noteName(e.midi) }) });
       } else if (result.type === 'advance') {
         s.stepErrors = 0;
         const name = opts.current.stepName?.(result.step);
@@ -407,7 +406,7 @@ export function usePractice(options: PracticeOptions) {
     if (ev.type === 'hit') {
       color(ev.step, [ev.note.midi], GREEN);
       const ms = Math.round(Math.abs(ev.deltaMs));
-      const note = midiToName(ev.note.midi);
+      const note = noteName(ev.note.midi);
       setFeedback({
         kind: 'ok',
         text:
@@ -416,7 +415,7 @@ export function usePractice(options: PracticeOptions) {
             : t(ev.deltaMs < 0 ? 'practice.early' : 'practice.late', { note, ms }),
       });
     } else if (ev.type === 'extra') {
-      setFeedback({ kind: 'error', text: t('practice.extra', { note: midiToName(e.midi) }) });
+      setFeedback({ kind: 'error', text: t('practice.extra', { note: noteName(e.midi) }) });
     }
     setCounters(t('practice.counters.tempo', s.evaluator.summary));
   });

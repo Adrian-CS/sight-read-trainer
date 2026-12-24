@@ -132,12 +132,12 @@ export function SpotifyPanel(props: Props) {
     const offError = player.onError((e) => {
       setError(
         e.kind === 'account'
-          ? 'Spotify necesita una cuenta Premium para reproducir en la app.'
+          ? t('spotify.error.premiumPlayback')
           : e.kind === 'authentication'
-            ? 'La sesión de Spotify ha caducado. Vuelve a conectar.'
+            ? t('spotify.error.expired')
             : e.kind === 'initialization'
-              ? 'Este navegador no puede reproducir Spotify (necesita contenido protegido/DRM).'
-              : `Spotify: ${e.message}`,
+              ? t('spotify.error.drm')
+              : t('spotify.error.generic', { message: e.message }),
       );
     });
     return () => {

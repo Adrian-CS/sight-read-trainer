@@ -9,7 +9,11 @@ export function MidiStatusChip() {
   const { midi, connectMidi } = useInput();
   if (midi.status === 'unsupported') return null;
   if (midi.status === 'ready' && midi.active) {
-    return <span className={`${styles.chip} ${styles.on}`}>● {midi.active.name}</span>;
+    return (
+      <span className={`${styles.chip} ${styles.on}`}>
+        ● {midi.active.name || t('midi.unnamedDevice')}
+      </span>
+    );
   }
   if (midi.status === 'ready') {
     return <span className={`${styles.chip} ${styles.off}`}>● {t('midi.chipDisconnected')}</span>;

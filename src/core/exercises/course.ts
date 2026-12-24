@@ -4,6 +4,7 @@ import type { Repository } from '../storage/Repository';
 import type { CourseProgress } from '../storage/types';
 import { noteExerciseXml } from './generator';
 import {
+  type HarmonyName,
   chordItems,
   HARMONY_PER_MEASURE,
   harmonyExerciseXml,
@@ -48,7 +49,7 @@ export type Exercise = {
   /** Nivel con el que se generó (pistas por niveles). */
   level?: number;
   /** Nombre de lo que suena en cada instante, con clave "compás:inicio" (intervalos y acordes). */
-  names?: Record<string, string>;
+  names?: Record<string, HarmonyName>;
   /** Notas del ejercicio (pistas de notas sueltas). */
   sequence?: PoolNote[];
 };
@@ -61,7 +62,7 @@ function harmonyExercise(trackId: 'intervals' | 'chords', level: number, rng: Rn
     level > 1 ? (trackId === 'intervals' ? intervalItems(level - 1) : chordItems(level - 1)) : [];
   const newest = items.filter((i) => !previous.some((p) => p.id === i.id));
   const sequence = pickItems(items, HARMONY_LENGTH, rng, level > 1 ? newest : []);
-  const names: Record<string, string> = {};
+  const names: Record<string, HarmonyName> = {};
   sequence.forEach((item, i) => {
     names[stepKey(Math.floor(i / HARMONY_PER_MEASURE), (i % HARMONY_PER_MEASURE) * 2)] = item.name;
   });

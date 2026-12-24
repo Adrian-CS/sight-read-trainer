@@ -27,6 +27,14 @@ PWA personal para aprender a leer partituras tocando un teclado MIDI (Yamaha por
   - Mientras suena, una línea verde recorre la partitura y el compás que suena se resalta en las dos vistas (estado leído cada 250 ms e interpolado con `performance.now()`). Modo de depuración opcional: «lo que oyes» frente a «cursor de la app».
 - **Fase 6 (estadísticas, `/estadisticas/`):** racha actual y mejor racha (si hoy aún no has practicado, la racha sigue viva hasta medianoche), tiempo de hoy, de los últimos 7 días y total, precisión de los últimos 30 días; minutos por día de los últimos 28 días; mapas de calor del pentagrama (Sol y Fa) y del teclado por fallos o por tiempo de reacción, con 5 niveles fijos y leyenda; tabla de notas para repasar (mismo criterio que la repetición espaciada) y tabla completa.
 
+## Idiomas
+
+La interfaz está en **castellano, inglés y japonés**; se elige en la portada («Idioma») y se guarda en los ajustes. Las notas se nombran según el idioma (Do4 / C4 / ド4).
+
+- `src/i18n/es.ts` es el diccionario de referencia; `en.ts` y `ja.ts` tienen las mismas claves (si faltara alguna, se usa la castellana). `src/i18n/i18n.test.ts` comprueba que no falten ni sobren claves, que se conserven los huecos `{…}` y que no queden textos sin traducir.
+- El HTML estático se genera en castellano y al arrancar se aplica el idioma guardado (`LangProvider`). Al cambiarlo se vuelven a pintar las pantallas sin cortar la conexión MIDI ni la de Spotify.
+- El núcleo (`src/core`) no tiene textos: devuelve códigos (errores de importación, de Spotify) y datos (nombres de intervalos y acordes) que la interfaz traduce.
+
 ## Desarrollo
 
 ```bash
@@ -86,7 +94,7 @@ src/
     stats/      rachas, tiempo practicado, filas por nota y por tecla, niveles del mapa de calor
     exercises/  pistas del curso, generadores (notas, ritmo, intervalos, acordes), repetición espaciada, desbloqueo
     storage/    Repository + DexieRepository (IndexedDB)
-  i18n/         textos (es.ts) y t()
+  i18n/         textos (es.ts de referencia, en.ts, ja.ts), t(), nombres de notas, fechas y números por idioma
 scripts/        generador del service worker, render de iconos
 ```
 

@@ -2,8 +2,16 @@ import { buildMusicXml } from '../score/buildMusicXml';
 import { midiToToken } from './generator';
 import { shuffle, type Rng } from './random';
 
+/**
+ * Cómo se llama lo que suena, sin idioma: la interfaz lo traduce («3ª», «Do mayor», «C major»).
+ * root es la clase de altura de la fundamental (0 = Do).
+ */
+export type HarmonyName =
+  | { kind: 'interval'; size: number }
+  | { kind: 'chord'; root: number; quality: 'major' | 'minor'; inversion: 0 | 1 | 2 };
+
 /** Algo que se toca de una vez (intervalo armónico o acorde) y que tiene nombre. */
-export type HarmonyItem = { id: string; name: string; midis: number[] };
+export type HarmonyItem = { id: string; name: HarmonyName; midis: number[] };
 
 const STEP_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
 
@@ -32,7 +40,7 @@ export function intervalItems(level: number): HarmonyItem[] {
       if (high > top) continue;
       items.push({
         id: `i${low}-${size}`,
-        name: `${size}ª`,
+        name: { kind: 'interval', size },
         midis: [midiOfDiatonic(low), midiOfDiatonic(high)],
       });
     }
@@ -42,9 +50,17 @@ export function intervalItems(level: number): HarmonyItem[] {
 
 export const INTERVAL_LEVEL_COUNT = INTERVAL_LEVELS.length;
 
-const chord = (id: string, name: string, notes: string[]): HarmonyItem => ({
+const PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+const chord = (
+  id: string,
+  root: keyof typeof PC,
+  quality: 'major' | 'minor',
+  inversion: 0 | 1 | 2,
+  notes: string[],
+): HarmonyItem => ({
   id,
-  name,
+  name: { kind: 'chord', root: PC[root], quality, inversion },
   midis: notes.map((n) => {
     const d = Number(n.slice(-1)) * 7 + 'CDEFGAB'.indexOf(n[0]);
     return midiOfDiatonic(d);
@@ -54,22 +70,22 @@ const chord = (id: string, name: string, notes: string[]): HarmonyItem => ({
 /** Acordes de tres notas en clave de Sol, por nivel (se acumulan). */
 export const CHORD_LEVELS: HarmonyItem[][] = [
   [
-    chord('C', 'Do mayor', ['C4', 'E4', 'G4']),
-    chord('F', 'Fa mayor', ['F4', 'A4', 'C5']),
-    chord('G', 'Sol mayor', ['G4', 'B4', 'D5']),
+    chord('C', 'C', 'major', 0, ['C4', 'E4', 'G4']),
+    chord('F', 'F', 'major', 0, ['F4', 'A4', 'C5']),
+    chord('G', 'G', 'major', 0, ['G4', 'B4', 'D5']),
   ],
   [
-    chord('Am', 'La menor', ['A4', 'C5', 'E5']),
-    chord('Dm', 'Re menor', ['D4', 'F4', 'A4']),
-    chord('Em', 'Mi menor', ['E4', 'G4', 'B4']),
+    chord('Am', 'A', 'minor', 0, ['A4', 'C5', 'E5']),
+    chord('Dm', 'D', 'minor', 0, ['D4', 'F4', 'A4']),
+    chord('Em', 'E', 'minor', 0, ['E4', 'G4', 'B4']),
   ],
   [
-    chord('C6', 'Do mayor (1ª inversión)', ['E4', 'G4', 'C5']),
-    chord('C64', 'Do mayor (2ª inversión)', ['G4', 'C5', 'E5']),
-    chord('F64', 'Fa mayor (2ª inversión)', ['C4', 'F4', 'A4']),
-    chord('F6', 'Fa mayor (1ª inversión)', ['A4', 'C5', 'F5']),
-    chord('G6', 'Sol mayor (1ª inversión)', ['B3', 'D4', 'G4']),
-    chord('G64', 'Sol mayor (2ª inversión)', ['D4', 'G4', 'B4']),
+    chord('C6', 'C', 'major', 1, ['E4', 'G4', 'C5']),
+    chord('C64', 'C', 'major', 2, ['G4', 'C5', 'E5']),
+    chord('F64', 'F', 'major', 2, ['C4', 'F4', 'A4']),
+    chord('F6', 'F', 'major', 1, ['A4', 'C5', 'F5']),
+    chord('G6', 'G', 'major', 1, ['B3', 'D4', 'G4']),
+    chord('G64', 'G', 'major', 2, ['D4', 'G4', 'B4']),
   ],
 ];
 

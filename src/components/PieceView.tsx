@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { browserXmlParser, ensureSamples, pieceText } from '@/core/library/library';
 import { parseScore } from '@/core/score/parseScore';
+import { sampleMusicXml } from '@/core/score/samples';
 import type { ScoreModel } from '@/core/score/model';
 import { getRepository } from '@/core/storage/client';
 import type { Piece } from '@/core/storage/types';
@@ -14,6 +15,7 @@ import { t } from '@/i18n';
 import { Keyboard } from './Keyboard';
 import { MeasureGrid } from './MeasureGrid';
 import { PracticeBar } from './practice/PracticeBar';
+import { pieceTexts } from './sampleTexts';
 import { SpotifyPanel } from './spotify/SpotifyPanel';
 import { usePractice, type PracticeMode } from './practice/usePractice';
 import { ScoreView, type MeasureLabel, type ScoreViewHandle } from './ScoreView';
@@ -90,7 +92,12 @@ export function PieceView() {
       }
       if (cancelled) return;
       if (!piece) return setData('missing');
-      const xml = await pieceText(piece);
+      // Los ejemplos sin renombrar se dibujan con el título en el idioma elegido.
+      const texts = pieceTexts(piece);
+      const xml =
+        (texts.translated && piece.sampleId
+          ? sampleMusicXml(piece.sampleId, { title: texts.title, composer: texts.composer })
+          : null) ?? (await pieceText(piece));
       const score = parseScore(browserXmlParser(xml));
       if (cancelled) return;
       setData({ piece, xml, score });
@@ -212,7 +219,7 @@ export function PieceView() {
 
   return (
     <main className={`page ${styles.page} ${showKeyboard ? styles.withKeyboard : ''}`}>
-      <TopBar title={data.piece.title} back="/biblioteca/">
+      <TopBar title={pieceTexts(data.piece).title} back="/biblioteca/">
         <SegmentedControl
           label={t('piece.mode')}
           value={mode}

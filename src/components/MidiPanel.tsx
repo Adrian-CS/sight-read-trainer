@@ -43,11 +43,13 @@ export function MidiPanel() {
                 onChange={(e) => selectMidiDevice(e.target.value)}
               >
                 {!midi.devices.some((d) => d.id === midi.selection?.id) && midi.selection && (
-                  <option value={midi.selection.id}>{midi.selection.name}</option>
+                  <option value={midi.selection.id}>
+                    {midi.selection.name || t('midi.unnamedDevice')}
+                  </option>
                 )}
                 {midi.devices.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.name}
+                    {d.name || t('midi.unnamedDevice')}
                     {d.manufacturer ? ` (${d.manufacturer})` : ''}
                   </option>
                 ))}

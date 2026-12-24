@@ -1,6 +1,8 @@
 import type { MidiDeviceRef } from '../input/MidiInput';
 
 export type Hand = 'right' | 'left' | 'both';
+/** Idioma de la interfaz. */
+export type Lang = 'es' | 'en' | 'ja';
 export type Clef = 'treble' | 'bass';
 
 export type SyncData = {
@@ -62,6 +64,7 @@ export type Settings = {
   /** Margen para dar por buena una nota en el modo con tempo. */
   tempoToleranceMs: number;
   theme: 'auto' | 'light' | 'dark';
+  lang: Lang;
   hand: Hand;
   /** Ya se añadieron las piezas de ejemplo (para no volver a crearlas si se borran). */
   samplesSeeded: boolean;
@@ -79,6 +82,7 @@ export const DEFAULT_SETTINGS: Settings = {
   chordWindowMs: 150,
   tempoToleranceMs: 150,
   theme: 'auto',
+  lang: 'es',
   hand: 'both',
   samplesSeeded: false,
   spotifyAuth: null,

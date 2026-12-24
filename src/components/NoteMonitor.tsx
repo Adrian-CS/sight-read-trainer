@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { NoteEvent } from '@/core/input';
-import { midiToName } from '@/core/music/notes';
-import { t } from '@/i18n';
+import { altNoteName, noteName, t } from '@/i18n';
 import { useInput, useNoteEvents } from './InputProvider';
 import styles from './NoteMonitor.module.css';
 
@@ -33,9 +32,9 @@ export function NoteMonitor() {
       <div className={`card ${styles.stats}`}>
         <div>
           <span className="muted">{t('diag.lastNote')}</span>
-          <output className={styles.note}>{last ? midiToName(last.midi) : t('diag.none')}</output>
+          <output className={styles.note}>{last ? noteName(last.midi) : t('diag.none')}</output>
           <span className="muted">
-            {last ? `${midiToName(last.midi, 'letter')} · MIDI ${last.midi}` : ' '}
+            {last ? `${altNoteName(last.midi)} · MIDI ${last.midi}` : ' '}
           </span>
         </div>
         <div>
@@ -52,14 +51,13 @@ export function NoteMonitor() {
         <ol>
           {log.map((e) => (
             <li key={e.key} className={e.type === 'noteon' ? styles.on : styles.offEvent}>
-              {e.type === 'noteon' ? '▼' : '▲'} {midiToName(e.midi)} · {e.velocity} ·{' '}
-              {sourceLabel(e)}
+              {e.type === 'noteon' ? '▼' : '▲'} {noteName(e.midi)} · {e.velocity} · {sourceLabel(e)}
             </li>
           ))}
         </ol>
       </div>
       <p className={`muted ${styles.hint}`}>
-        {t('diag.computerHint', { base: midiToName(octaveBase) })}
+        {t('diag.computerHint', { base: noteName(octaveBase) })}
       </p>
     </section>
   );

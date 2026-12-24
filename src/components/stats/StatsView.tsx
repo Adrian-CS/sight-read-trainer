@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { midiToName } from '@/core/music/notes';
 import {
   dailyPractice,
   keyRows,
@@ -16,7 +15,7 @@ import {
 } from '@/core/stats/stats';
 import { getRepository } from '@/core/storage/client';
 import type { Attempt, NoteStat } from '@/core/storage/types';
-import { t } from '@/i18n';
+import { formatDate, formatDecimal, noteName, t } from '@/i18n';
 import { SegmentedControl } from '../SegmentedControl';
 import { HeatLegend, KeyboardHeatmap, StaffHeatmap } from './Heatmaps';
 import { PracticeChart } from './PracticeChart';
@@ -26,11 +25,11 @@ function duration(ms: number): string {
   const minutes = Math.round(ms / 60000);
   if (minutes < 60) return t('stats.minutes', { n: minutes });
   const h = Math.floor(minutes / 60);
-  return `${h} h ${String(minutes % 60).padStart(2, '0')} min`;
+  return t('stats.hoursMinutes', { h, m: String(minutes % 60).padStart(2, '0') });
 }
 
 const days = (n: number) => (n === 1 ? t('stats.day') : t('stats.days', { n }));
-const seconds = (ms: number) => (ms / 1000).toFixed(1).replace('.', ',');
+const seconds = (ms: number) => formatDecimal(ms / 1000);
 const clefName = (clef: NoteRow['clef']) => t(`stats.clef.${clef}`);
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -59,12 +58,12 @@ function NotesTable({ rows }: { rows: NoteRow[] }) {
       <tbody>
         {rows.map((r) => (
           <tr key={`${r.midi}:${r.clef}`}>
-            <th scope="row">{midiToName(r.midi)}</th>
+            <th scope="row">{noteName(r.midi)}</th>
             <td>{clefName(r.clef)}</td>
             <td>{r.attempts}</td>
             <td>{Math.round(r.errorRate * 100)} %</td>
             <td>{seconds(r.avgReactionMs)} s</td>
-            <td>{new Date(r.lastSeen).toLocaleDateString('es')}</td>
+            <td>{formatDate(r.lastSeen)}</td>
           </tr>
         ))}
       </tbody>
@@ -106,13 +105,13 @@ export function StatsView() {
     setDetail(
       row
         ? t('stats.detail', {
-            note: midiToName(midi),
+            note: noteName(midi),
             clef: clefName(clef),
             attempts: row.attempts,
             errors: Math.round(row.errorRate * 100),
             reaction: seconds(row.avgReactionMs),
           })
-        : t('stats.detailEmpty', { note: midiToName(midi) }),
+        : t('stats.detailEmpty', { note: noteName(midi) }),
     );
 
   const { streak, totals: tot } = summary;

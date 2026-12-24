@@ -15,16 +15,16 @@ import {
   type TrackId,
 } from '@/core/exercises';
 import { browserXmlParser } from '@/core/library/library';
-import { midiToName } from '@/core/music/notes';
 import type { ScoreModel } from '@/core/score/model';
 import { parseScore } from '@/core/score/parseScore';
 import { getRepository } from '@/core/storage/client';
-import { t } from '@/i18n';
+import { formatDecimal, noteName, t } from '@/i18n';
 import { Keyboard } from '../Keyboard';
 import { PracticeBar } from '../practice/PracticeBar';
 import { usePractice } from '../practice/usePractice';
 import { ScoreView, type ScoreViewHandle } from '../ScoreView';
 import { TopBar } from '../TopBar';
+import { formatHarmony } from './harmonyNames';
 import { levelName } from './levels';
 import styles from './LessonView.module.css';
 
@@ -59,7 +59,7 @@ function writeLocal(key: string, value: string): void {
 }
 
 const percent = (x: number) => Math.round(x * 100);
-const seconds = (ms = 0) => (ms / 1000).toFixed(1).replace('.', ',');
+const seconds = (ms = 0) => formatDecimal(ms / 1000);
 
 function resultText(trackId: TrackId, r: SessionOutcome): string {
   if (trackId === 'rhythm') {
@@ -73,8 +73,7 @@ function resultText(trackId: TrackId, r: SessionOutcome): string {
 
 function unlockText(trackId: TrackId, r: SessionOutcome): string | null {
   if (!r.unlocked) return null;
-  if (r.unlocked.kind === 'note')
-    return t('lesson.unlocked', { note: midiToName(r.unlocked.midi) });
+  if (r.unlocked.kind === 'note') return t('lesson.unlocked', { note: noteName(r.unlocked.midi) });
   return isLevelTrack(trackId)
     ? t('lesson.levelUp', { name: levelName(trackId, r.unlocked.level) })
     : null;
@@ -128,7 +127,7 @@ export function LessonView() {
     ),
     revealExpected: false,
     anyKey: trackId === 'rhythm',
-    stepName: (step) => exercise?.names?.[stepKey(step.measure, step.onset)],
+    stepName: (step) => formatHarmony(exercise?.names?.[stepKey(step.measure, step.onset)]),
     onWaitFinished: (outcomes, completed) => {
       if (!completed || !trackId || trackId === 'rhythm') return;
       void completeExercise(getRepository(), trackId, outcomes).then(setResult);

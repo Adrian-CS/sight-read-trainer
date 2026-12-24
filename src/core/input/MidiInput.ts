@@ -76,7 +76,8 @@ export class MidiInput extends NoteEmitter {
   listDevices(): MidiDeviceInfo[] {
     return [...this.access.inputs.values()].map((p) => ({
       id: p.id,
-      name: p.name || 'Dispositivo MIDI',
+      // Sin nombre: la interfaz pone uno genérico en el idioma elegido.
+      name: p.name || '',
       manufacturer: p.manufacturer || '',
       connected: p.state === 'connected',
     }));

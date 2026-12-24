@@ -41,6 +41,13 @@ declare global {
   }
 }
 
+/** Fallo del reproductor de la página; la interfaz lo explica en el idioma elegido. */
+export class SpotifyPlayerError extends Error {
+  constructor(readonly code: 'load' | 'timeout') {
+    super(code);
+  }
+}
+
 let sdkPromise: Promise<SpotifyNamespace> | null = null;
 
 /** Carga el SDK una sola vez. */
@@ -53,7 +60,7 @@ export function loadSdk(): Promise<SpotifyNamespace> {
     script.async = true;
     script.onerror = () => {
       sdkPromise = null;
-      reject(new Error('No se pudo cargar el reproductor de Spotify (¿sin conexión?)'));
+      reject(new SpotifyPlayerError('load'));
     };
     document.head.appendChild(script);
   });
@@ -111,7 +118,7 @@ export class WebPlayer {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         off();
-        reject(new Error('El reproductor de Spotify no responde'));
+        reject(new SpotifyPlayerError('timeout'));
       }, timeoutMs);
       const off = this.onDevice((id) => {
         if (!id) return;

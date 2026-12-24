@@ -1,9 +1,13 @@
 /** Utilidades de notas basadas en número MIDI (60 = Do central = Do4). */
 
-export type NoteNaming = 'solfege' | 'letter';
+/** solfege: Do Re Mi (castellano); letter: C D E (inglés); kana: ド レ ミ (japonés). */
+export type NoteNaming = 'solfege' | 'letter' | 'kana';
 
-const SOLFEGE = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
-const LETTER = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const NAMES: Record<NoteNaming, string[]> = {
+  solfege: ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'],
+  letter: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
+  kana: ['ド', 'ド♯', 'レ', 'レ♯', 'ミ', 'ファ', 'ファ♯', 'ソ', 'ソ♯', 'ラ', 'ラ♯', 'シ'],
+};
 
 export const MIDI_MIN = 0;
 export const MIDI_MAX = 127;
@@ -28,8 +32,12 @@ export function isBlackKey(midi: number): boolean {
 }
 
 export function midiToName(midi: number, naming: NoteNaming = 'solfege'): string {
-  const names = naming === 'solfege' ? SOLFEGE : LETTER;
-  return `${names[pitchClass(midi)]}${octave(midi)}`;
+  return `${NAMES[naming][pitchClass(midi)]}${octave(midi)}`;
+}
+
+/** Nombre de la nota sin octava (para nombrar acordes: «Do mayor», «C major»). */
+export function pitchName(pc: number, naming: NoteNaming = 'solfege'): string {
+  return NAMES[naming][((pc % 12) + 12) % 12];
 }
 
 /**

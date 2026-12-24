@@ -115,7 +115,11 @@ export const SAMPLE_SCORES: (BuildScoreInput & { id: string })[] = [
   },
 ];
 
-export function sampleMusicXml(id: string): string | null {
+/** MusicXML de un ejemplo; title y composer permiten mostrarlo en otro idioma. */
+export function sampleMusicXml(
+  id: string,
+  texts: { title?: string; composer?: string } = {},
+): string | null {
   const sample = SAMPLE_SCORES.find((s) => s.id === id);
-  return sample ? buildMusicXml(sample) : null;
+  return sample ? buildMusicXml({ ...sample, ...texts }) : null;
 }

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { InputProvider } from '@/components/InputProvider';
+import { LangBoundary, LangProvider } from '@/components/LangProvider';
 import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration';
 import { SpotifyProvider } from '@/components/spotify/SpotifyProvider';
 import { t } from '@/i18n';
@@ -27,9 +28,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es">
       <body>
-        <InputProvider>
-          <SpotifyProvider>{children}</SpotifyProvider>
-        </InputProvider>
+        <LangProvider>
+          <InputProvider>
+            <SpotifyProvider>
+              <LangBoundary>{children}</LangBoundary>
+            </SpotifyProvider>
+          </InputProvider>
+        </LangProvider>
         <ServiceWorkerRegistration />
       </body>
     </html>

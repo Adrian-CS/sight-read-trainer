@@ -17,9 +17,8 @@ import {
   type ProgressMap,
   type TrackId,
 } from '@/core/exercises';
-import { midiToName } from '@/core/music/notes';
 import { getRepository } from '@/core/storage/client';
-import { t } from '@/i18n';
+import { noteName, t } from '@/i18n';
 import { levelName } from './levels';
 import styles from './CourseView.module.css';
 
@@ -63,7 +62,7 @@ export function CourseView() {
           {t('course.progress', { n: pool.length, total })}
           {id !== 'both' &&
             (next
-              ? ` · ${t('course.next', { note: midiToName(next.midi) })}`
+              ? ` · ${t('course.next', { note: noteName(next.midi) })}`
               : ` · ${t('course.complete')}`)}
           {lastText(id)}
         </span>
@@ -71,7 +70,7 @@ export function CourseView() {
           {t('course.known', {
             list: [...pool]
               .sort((a, b) => a.midi - b.midi)
-              .map((n) => midiToName(n.midi))
+              .map((n) => noteName(n.midi))
               .join(' '),
           })}
         </span>

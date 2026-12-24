@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { t } from '@/i18n';
+import { formatDate, t } from '@/i18n';
 import styles from './Stats.module.css';
 
 type Day = { key: string; date: number; ms: number; sessions: number };
@@ -19,8 +19,7 @@ function niceMax(minutes: number): number {
 
 const sessionsLabel = (n: number) => (n === 1 ? t('stats.session') : t('stats.sessionsN', { n }));
 
-const dateLabel = (ts: number) =>
-  new Date(ts).toLocaleDateString('es', { day: 'numeric', month: 'short' });
+const dateLabel = (ts: number) => formatDate(ts, { day: 'numeric', month: 'short' });
 
 /** Columnas de una sola serie: minutos por día. Tooltip al pasar o tocar cada día. */
 export function PracticeChart({ days }: { days: Day[] }) {

@@ -1,3 +1,5 @@
+'use client';
+
 import { LibraryView } from '@/components/LibraryView';
 import { TopBar } from '@/components/TopBar';
 import { t } from '@/i18n';

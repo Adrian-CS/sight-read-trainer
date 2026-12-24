@@ -3,10 +3,23 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ensureSamples, importScoreFile, renamePiece } from '@/core/library/library';
+import { ScoreFileError, type ScoreFileErrorCode } from '@/core/score/readScoreFile';
 import { getRepository } from '@/core/storage/client';
 import type { Piece } from '@/core/storage/types';
-import { t } from '@/i18n';
+import { formatDate, t, type MessageKey } from '@/i18n';
+import { pieceTexts } from './sampleTexts';
 import styles from './LibraryView.module.css';
+
+const IMPORT_ERRORS: Record<ScoreFileErrorCode, MessageKey> = {
+  format: 'library.error.format',
+  corrupt: 'library.error.corrupt',
+  noScore: 'library.error.noScore',
+  notMusicXml: 'library.error.notMusicXml',
+  timewise: 'library.error.timewise',
+};
+
+const importErrorText = (err: unknown) =>
+  t(err instanceof ScoreFileError ? IMPORT_ERRORS[err.code] : 'library.error.unknown');
 
 type Status = { kind: 'ok' | 'error' | 'busy'; text: string } | null;
 
@@ -35,7 +48,7 @@ export function LibraryView() {
       } catch (err) {
         messages.push({
           kind: 'error',
-          text: t('library.importError', { name: file.name, message: (err as Error).message }),
+          text: t('library.importError', { name: file.name, message: importErrorText(err) }),
         });
       }
     }
@@ -54,7 +67,7 @@ export function LibraryView() {
   };
 
   const onDelete = async (piece: Piece) => {
-    if (!window.confirm(t('library.confirmDelete', { title: piece.title }))) return;
+    if (!window.confirm(t('library.confirmDelete', { title: pieceTexts(piece).title }))) return;
     await getRepository().deletePiece(piece.id);
     await reload();
   };
@@ -118,16 +131,14 @@ export function LibraryView() {
             ) : (
               <>
                 <Link href={`/pieza/?id=${encodeURIComponent(piece.id)}`} className={styles.info}>
-                  <strong>{piece.title}</strong>
+                  <strong>{pieceTexts(piece).title}</strong>
                   <span className="muted">
                     {[
-                      piece.composer,
+                      pieceTexts(piece).composer,
                       piece.measureCount
                         ? t('library.measures', { count: piece.measureCount })
                         : null,
-                      piece.sampleId
-                        ? t('library.sample')
-                        : new Date(piece.createdAt).toLocaleDateString('es'),
+                      piece.sampleId ? t('library.sample') : formatDate(piece.createdAt),
                     ]
                       .filter(Boolean)
                       .join(' · ')}

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, type PointerEvent } from 'react';
-import { isBlackKey, midiToName } from '@/core/music/notes';
-import { t } from '@/i18n';
+import { isBlackKey } from '@/core/music/notes';
+import { noteName, t } from '@/i18n';
 import { useInput, useNoteEvents } from './InputProvider';
 import styles from './Keyboard.module.css';
 
@@ -47,20 +47,20 @@ export function Keyboard({ from = 48, to = 72, showLabels = true }: Props) {
             <button
               type="button"
               className={`${styles.white} ${held.has(midi) ? styles.active : ''}`}
-              aria-label={midiToName(midi)}
+              aria-label={noteName(midi)}
               onPointerDown={down(midi)}
               onPointerUp={up(midi)}
               onPointerLeave={up(midi)}
               onPointerCancel={up(midi)}
               onContextMenu={(e) => e.preventDefault()}
             >
-              {showLabels && <span className={styles.label}>{midiToName(midi)}</span>}
+              {showLabels && <span className={styles.label}>{noteName(midi)}</span>}
             </button>
             {black !== null && i < whites.length - 1 && (
               <button
                 type="button"
                 className={`${styles.black} ${held.has(black) ? styles.active : ''}`}
-                aria-label={midiToName(black)}
+                aria-label={noteName(black)}
                 onPointerDown={down(black)}
                 onPointerUp={up(black)}
                 onPointerLeave={up(black)}

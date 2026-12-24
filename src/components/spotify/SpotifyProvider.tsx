@@ -14,6 +14,7 @@ import {
   SpotifyApi,
   SpotifyApiError,
   SpotifyAuthError,
+  SpotifyPlayerError,
   TokenManager,
   WebPlayer,
   createLogin,
@@ -22,6 +23,7 @@ import {
   savePendingLogin,
 } from '@/core/spotify';
 import { getRepository } from '@/core/storage/client';
+import { t } from '@/i18n';
 
 export type SpotifyStatus = 'loading' | 'disconnected' | 'connected';
 
@@ -44,20 +46,20 @@ const SpotifyContext = createContext<SpotifyContextValue | null>(null);
 /** Mensaje en español para los errores de Spotify. */
 export function describeSpotifyError(error: unknown): string {
   if (error instanceof SpotifyApiError) {
-    if (error.reason === 'premium')
-      return 'Spotify necesita una cuenta Premium (los planes solo para móvil no sirven).';
-    if (error.reason === 'not-allowed') {
-      return 'Spotify no permite esta cuenta: añádela en User Management del panel de desarrollador.';
-    }
-    if (error.reason === 'quota')
-      return 'Se ha alcanzado el límite de peticiones de Spotify. Prueba más tarde.';
-    if (error.status === 401) return 'La sesión de Spotify ha caducado. Vuelve a conectar.';
-    return `Spotify: ${error.message}`;
+    if (error.reason === 'premium') return t('spotify.error.premium');
+    if (error.reason === 'not-allowed') return t('spotify.error.notAllowed');
+    if (error.reason === 'quota') return t('spotify.error.quota');
+    if (error.status === 401) return t('spotify.error.expired');
+    return t('spotify.error.generic', { message: error.message });
   }
   if (error instanceof SpotifyAuthError) {
-    if (error.reason === 'denied') return 'Has cancelado el acceso a Spotify.';
-    if (error.reason === 'expired') return 'La sesión de Spotify ha caducado. Vuelve a conectar.';
-    return `No se pudo iniciar sesión en Spotify: ${error.message}`;
+    if (error.reason === 'denied') return t('spotify.error.denied');
+    if (error.reason === 'expired') return t('spotify.error.expired');
+    if (error.reason === 'state') return t('spotify.error.state');
+    return t('spotify.error.login', { message: error.message });
+  }
+  if (error instanceof SpotifyPlayerError) {
+    return t(error.code === 'load' ? 'spotify.error.loadPlayer' : 'spotify.error.playerTimeout');
   }
   return error instanceof Error ? error.message : String(error);
 }
@@ -94,7 +96,7 @@ export function SpotifyProvider({ children }: { children: ReactNode }) {
         .then((me) => {
           setProfile(me);
           if (me.product && me.product !== 'premium') {
-            setAccountError('Spotify necesita una cuenta Premium para reproducir en la app.');
+            setAccountError(t('spotify.error.premiumPlayback'));
           }
         })
         .catch(reportError);

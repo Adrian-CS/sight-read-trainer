@@ -19,7 +19,7 @@ function fileTitle(name: string): string {
     name
       .replace(/\.(musicxml|xml|mxl)$/i, '')
       .replace(/[_-]+/g, ' ')
-      .trim() || 'Sin título'
+      .trim() || name
   );
 }
 

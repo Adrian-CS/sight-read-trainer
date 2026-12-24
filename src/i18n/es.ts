@@ -1,9 +1,13 @@
-/** Textos de la interfaz en español. Añadir otro idioma = otro archivo con las mismas claves. */
+/**
+ * Textos de la interfaz en castellano: el diccionario de referencia. Inglés y japonés tienen las
+ * mismas claves; si alguna faltara, se usa la de aquí (y un test lo detecta).
+ */
 export const es = {
   appName: 'Sightread Trainer',
   appTagline: 'Aprende a leer partituras tocando tu teclado',
   back: 'Volver',
   comingSoon: 'Próximamente',
+  'lang.label': 'Idioma',
 
   'home.stats': 'Estadísticas',
   'home.statsHint': 'Rachas, tiempo practicado y notas que más cuestan',
@@ -29,6 +33,7 @@ export const es = {
   'midi.disconnected': 'Desconectado — vuelve a enchufarlo y se reconectará solo',
   'midi.retry': 'Reintentar',
   'midi.chipDisconnected': 'Teclado desconectado',
+  'midi.unnamedDevice': 'Dispositivo MIDI',
 
   'diag.title': 'Diagnóstico',
   'diag.lastNote': 'Última nota',
@@ -61,6 +66,17 @@ export const es = {
   'library.delete': 'Borrar',
   'library.confirmDelete': '¿Borrar "{title}"? También se borrarán sus intentos.',
   'library.newTitle': 'Nuevo título',
+  'sample.estrellita': 'Estrellita, ¿dónde estás?',
+  'sample.oda': 'Oda a la alegría',
+  'sample.martinillo': 'Martinillo',
+  'sample.traditional': 'Tradicional',
+  'sample.beethoven': 'Ludwig van Beethoven',
+  'library.error.format': 'formato no admitido (usa .mxl, .musicxml o .xml)',
+  'library.error.corrupt': 'el archivo .mxl está dañado',
+  'library.error.noScore': 'el .mxl no contiene ninguna partitura',
+  'library.error.notMusicXml': 'no es una partitura MusicXML',
+  'library.error.timewise': 'el formato MusicXML «timewise» no está soportado',
+  'library.error.unknown': 'no se pudo leer la partitura',
 
   'piece.notFound': 'No se encontró la pieza.',
   'piece.loading': 'Cargando partitura…',
@@ -152,6 +168,21 @@ export const es = {
   'spotify.debug': 'Depuración',
   'spotify.debugLine': 'Lo que oyes: {heard} · Cursor de la app: compás {measure} ({percent} %)',
   'spotify.practicing': 'Para la práctica para escuchar la canción.',
+  'spotify.error.premium':
+    'Spotify necesita una cuenta Premium (los planes solo para móvil no sirven).',
+  'spotify.error.premiumPlayback': 'Spotify necesita una cuenta Premium para reproducir en la app.',
+  'spotify.error.notAllowed':
+    'Spotify no permite esta cuenta: añádela en User Management del panel de desarrollador.',
+  'spotify.error.quota': 'Se ha alcanzado el límite de peticiones de Spotify. Prueba más tarde.',
+  'spotify.error.expired': 'La sesión de Spotify ha caducado. Vuelve a conectar.',
+  'spotify.error.denied': 'Has cancelado el acceso a Spotify.',
+  'spotify.error.state': 'La respuesta de Spotify no corresponde a este inicio de sesión.',
+  'spotify.error.login': 'No se pudo iniciar sesión en Spotify: {message}',
+  'spotify.error.generic': 'Spotify: {message}',
+  'spotify.error.drm':
+    'Este navegador no puede reproducir Spotify (necesita contenido protegido/DRM).',
+  'spotify.error.loadPlayer': 'No se pudo cargar el reproductor de Spotify (¿sin conexión?).',
+  'spotify.error.playerTimeout': 'El reproductor de Spotify no responde.',
 
   'stats.title': 'Estadísticas',
   'stats.empty': 'Aún no hay datos. Practica una pieza o una lección del curso y vuelve aquí.',
@@ -170,6 +201,7 @@ export const es = {
   'stats.session': '1 sesión',
   'stats.sessionsN': '{n} sesiones',
   'stats.minutes': '{n} min',
+  'stats.hoursMinutes': '{h} h {m} min',
   'stats.notesTitle': 'Notas',
   'stats.notesHint':
     'Datos de la práctica en modo espera y de las lecciones de lectura. Toca una nota para ver el detalle.',
@@ -186,6 +218,8 @@ export const es = {
   'stats.clef.treble': 'clave de Sol',
   'stats.clef.bass': 'clave de Fa',
   'stats.clef.both': 'las dos claves',
+  'stats.clefShort.treble': 'Sol',
+  'stats.clefShort.bass': 'Fa',
   'stats.weakest': 'Para repasar',
   'stats.weakestHint':
     'Las que más se fallan o más se tardan en leer: son las que el curso te pondrá más a menudo.',
@@ -252,6 +286,18 @@ export const es = {
   'level.chords.1': 'Do, Fa y Sol mayor',
   'level.chords.2': '+ La, Re y Mi menor',
   'level.chords.3': '+ inversiones',
+
+  'interval.2': '2ª',
+  'interval.3': '3ª',
+  'interval.4': '4ª',
+  'interval.5': '5ª',
+  'interval.6': '6ª',
+  'interval.7': '7ª',
+  'interval.8': '8ª',
+  'chord.major': '{root} mayor',
+  'chord.minor': '{root} menor',
+  'chord.inversion.1': '(1ª inversión)',
+  'chord.inversion.2': '(2ª inversión)',
 
   'lesson.passed': '¡Superado! Precisión {accuracy} % · reacción {reaction} s',
   'lesson.failed':
